@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок №4: This or That? 🦁</title>
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --secondary: #F5A623;
+            --success: #7ED321;
+            --error: #E02020;
+            --bg: #F0F4F8;
+            --card-bg: #FFFFFF;
+            --text: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(#E1E8ED 15%, transparent 16%), radial-gradient(#E1E8ED 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            padding: 20px;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 700px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 25px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Прогресс-бар */
+        .progress-container {
+            width: 100%;
+            background-color: #E0E0E0;
+            border-radius: 15px;
+            height: 18px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), #FFD166);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 15px;
+        }
+
+        /* Экраны */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+            flex: 1;
+            flex-direction: column;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 { text-align: center; color: var(--primary); margin-top: 0; }
+        .mascot { font-size: 4em; text-align: center; display: block; margin: 10px 0; animation: bounce 2s infinite; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* 3D Emoji Styles */
+        .emoji-3d {
+            font-size: 3.5em;
+            display: inline-block;
+            filter: drop-shadow(0 6px 0px rgba(0,0,0,0.15)) drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+            transition: transform 0.2s;
+        }
+        .emoji-3d:hover { transform: scale(1.15) rotate(-5deg); }
+
+        .emoji-3d-large {
+            font-size: 5em;
+            display: inline-block;
+            filter: drop-shadow(0 8px 0px rgba(0,0,0,0.15)) drop-shadow(0 3px 6px rgba(0,0,0,0.25));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* Карточки словаря */
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .vocab-card {
+            background: linear-gradient(135deg, #F8F9FA, #E8ECF0);
+            border: 3px solid #E9ECEF;
+            border-radius: 20px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .vocab-card:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.25);
+        }
+
+        .vocab-card .emoji-wrapper {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .vocab-card .en { font-size: 1.2em; font-weight: bold; color: var(--primary); display: block; }
+        .vocab-card .ru { font-size: 0.95em; color: #666; }
+
+        /* Правила */
+        .rule-box {
+            background: #FFF3CD;
+            border-left: 5px solid var(--secondary);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 12px 0;
+            font-size: 1.1em;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .rule-box .icon { font-size: 2.5em; line-height: 1; }
+        .rule-box .content { flex: 1; }
+        .rule-box strong { color: #856404; font-size: 1.2em; }
+        .rule-box .example { 
+            display: block; 
+            margin-top: 8px; 
+            font-style: italic; 
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        .btn-audio {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-left: 10px;
+            vertical-align: middle;
+            transition: transform 0.1s;
+            box-shadow: 0 3px 0 #2A5F8F;
+        }
+        .btn-audio:active { transform: translateY(3px); box-shadow: none; }
+
+        /* Кнопки */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #357ABD);
+            color: white;
+            box-shadow: 0 4px 0 #2A5F8F;
+        }
+        .btn-primary:active { transform: translateY(4px); box-shadow: 0 0 0 #2A5F8F; }
+
+        .btn-option {
+            background: white;
+            border: 3px solid var(--primary);
+            color: var(--primary);
+            box-shadow: 0 4px 0 #D0E1F5;
+            margin: 8px 0;
+            padding: 12px;
+            font-size: 1.1em;
+        }
+        .btn-option:hover { background: #E3F2FD; }
+        .btn-option:active { transform: translateY(4px); box-shadow: none; }
+        .btn-option.correct { background: var(--success); border-color: var(--success); color: white; box-shadow: 0 4px 0 #5DA318; }
+        .btn-option.wrong { background: var(--error); border-color: var(--error); color: white; box-shadow: 0 4px 0 #B01919; animation: shake 0.5s; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* Задания общие стили */
+        .task-container {
+            background: linear-gradient(135deg, #F8F9FA, #E8ECF0);
+            padding: 25px;
+            border-radius: 20px;
+            margin: 15px 0;
+            border: 3px dashed var(--primary);
+            text-align: center;
+        }
+
+        .task-emoji-circle {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            border: 4px solid white;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .distance-indicator {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 2em;
+            background: white;
+            border-radius: 50%;
+            padding: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .options-grid.three-col {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .options-grid .btn-option {
+            margin: 0;
+            font-size: 1.1em;
+        }
+
+        /* Word Scramble */
+        .scramble-slots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 25px;
+            min-height: 60px;
+            flex-wrap: wrap;
+        }
+        .slot {
+            width: 45px;
+            height: 55px;
+            border: 3px dashed #CBD5E0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            background: white;
+            cursor: pointer;
+            color: var(--primary);
+            transition: all 0.2s;
+        }
+        .slot.filled {
+            border-style: solid;
+            border-color: var(--primary);
+            box-shadow: 0 4px 0 #D0E1F5;
+        }
+        .slot.filled:hover {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #D0E1F5;
+            background: #FFF5F5;
+        }
+
+        .scramble-keys {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .key-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: linear-gradient(135deg, var(--secondary), #E09520);
+            color: white;
+            font-size: 1.6em;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #B87A0A;
+            transition: all 0.2s;
+        }
+        .key-btn:active { transform: translateY(4px); box-shadow: none; }
+        .key-btn.used {
+            opacity: 0.3;
+            cursor: default;
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .btn-reset-round {
+            background: #E2E8F0;
+            color: #4A5568;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px auto;
+            display: block;
+        }
+        .btn-reset-round:hover { background: #CBD5E0; }
+
+        /* Sentence Builder (Possessives) */
+        .possessive-builder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .owner-item-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 10px;
+        }
+        .built-sentence {
+            min-height: 60px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 10px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 3px dashed var(--primary);
+            width: 100%;
+        }
+        .word-slot {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.2em;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #2A5F8F;
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+        .word-slot:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #2A5F8F; }
+
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .word-tile {
+            padding: 12px 18px;
+            background: linear-gradient(135deg, var(--secondary), #E09520);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #B87A0A;
+            transition: all 0.2s;
+        }
+        .word-tile:active { transform: translateY(4px); box-shadow: none; }
+        .word-tile.used { opacity: 0.3; cursor: default; transform: translateY(4px); box-shadow: none; }
+
+        .feedback-text {
+            text-align: center;
+            font-size: 1.3em;
+            min-height: 1.5em;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .feedback-correct { color: var(--success); }
+        .feedback-wrong { color: var(--error); }
+
+        /* Результаты */
+        .results-container { text-align: center; }
+        .score-big {
+            font-size: 5em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+        .motivation-msg {
+            font-size: 1.4em;
+            margin-bottom: 25px;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .results-table th, .results-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+        .results-table th { background: var(--primary); color: white; text-align: center; }
+        .results-table td:last-child { text-align: center; font-weight: bold; }
+        .results-table tr:last-child td { border-bottom: none; background: #F8F9FA; font-size: 1.1em; }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall linear forwards;
+            z-index: 9999;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Экран 1: Приветствие -->
+    <div class="screen active" id="screen-1">
+        <span class="mascot">🦉</span>
+        <h1>Привет, друг!</h1>
+        <p style="text-align: center; font-size: 1.2em;">Сегодня мы отправляемся в зоопарк! Мы научимся показывать на животных, которые рядом (<strong>this</strong>) и далеко (<strong>that</strong>).</p>
+        <p style="text-align: center; font-size: 1.1em; color: #666;">Готов к приключениям?</p>
+        <button class="btn btn-primary" onclick="nextScreen(2)">Поехали! 🚀</button>
+    </div>
+
+    <!-- Экран 2: Словарь -->
+    <div class="screen" id="screen-2">
+        <h2>🦁 Animals</h2>
+        <p style="text-align: center; margin-bottom: 20px;">Нажми на карточку, чтобы услышать слово!</p>
+        <div class="vocab-grid">
+            <div class="vocab-card" onclick="speak('Elephant')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🐘</span></div>
+                <span class="en">Elephant</span>
+                <span class="ru">Слон</span>
+            </div>
+            <div class="vocab-card" onclick="speak('Zebra')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🦓</span></div>
+                <span class="en">Zebra</span>
+                <span class="ru">Зебра</span>
+            </div>
+            <div class="vocab-card" onclick="speak('Panda')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🐼</span></div>
+                <span class="en">Panda</span>
+                <span class="ru">Панда</span>
+            </div>
+            <div class="vocab-card" onclick="speak('Monkey')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🐒</span></div>
+                <span class="en">Monkey</span>
+                <span class="ru">Обезьяна</span>
+            </div>
+            <div class="vocab-card" onclick="speak('Tiger')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🐅</span></div>
+                <span class="en">Tiger</span>
+                <span class="ru">Тигр</span>
+            </div>
+            <div class="vocab-card" onclick="speak('Snake')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🐍</span></div>
+                <span class="en">Snake</span>
+                <span class="ru">Змея</span>
+            </div>
+            <div class="vocab-card" onclick="speak('Kangaroo')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🦘</span></div>
+                <span class="en">Kangaroo</span>
+                <span class="ru">Кенгуру</span>
+            </div>
+            <div class="vocab-card" onclick="speak('Mouse')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🐭</span></div>
+                <span class="en">Mouse</span>
+                <span class="ru">Мышь</span>
+            </div>
+            <div class="vocab-card" onclick="speak('Rabbit')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🐰</span></div>
+                <span class="en">Rabbit</span>
+                <span class="ru">Кролик</span>
+            </div>
+            <div class="vocab-card" onclick="speak('Frog')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🐸</span></div>
+                <span class="en">Frog</span>
+                <span class="ru">Лягушка</span>
+            </div>
+            <div class="vocab-card" onclick="speak('Fox')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🦊</span></div>
+                <span class="en">Fox</span>
+                <span class="ru">Лиса</span>
+            </div>
+            <div class="vocab-card" onclick="speak('Ant')">
+                <div class="emoji-wrapper"><span class="emoji-3d">🐜</span></div>
+                <span class="en">Ant</span>
+                <span class="ru">Муравей</span>
+            </div>
+        </div>
+        <button class="btn btn-primary" onclick="nextScreen(3)">Я запомнил! Дальше ➡️</button>
+    </div>
+
+    <!-- Экран 3: Грамматика -->
+    <div class="screen" id="screen-3">
+        <h2>✨ This или That?</h2>
+        
+        <div class="rule-box">
+            <span class="icon">🖐️</span>
+            <div class="content">
+                <strong>THIS</strong> (Это) — когда близко
+                <button class="btn-audio" onclick="speak('What is this? This is a panda.')">🔊</button>
+                <span class="example">What’s this? 🖐️ — This is a panda.</span>
+            </div>
+        </div>
+
+        <div class="rule-box" style="background: #E3F2FD; border-color: var(--primary);">
+            <span class="icon">👀</span>
+            <div class="content">
+                <strong>THAT</strong> (То) — когда далеко
+                <button class="btn-audio" onclick="speak('What is that? That is a tiger.')">🔊</button>
+                <span class="example">What’s that? 👀 — That is a tiger.</span>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="nextScreen(4)" style="margin-top: auto;">Понятно! Проверим? 🧠</button>
+    </div>
+
+    <!-- Экран 4: Quiz What's this/that? -->
+    <div class="screen" id="screen-4">
+        <h2>🎯 Задание 1: What’s this/that?</h2>
+        <p style="text-align: center;">Выбери правильный ответ</p>
+        
+        <div class="task-container">
+            <div class="task-emoji-circle" id="quiz1-emoji-box">
+                <span class="emoji-3d-large">🐼</span>
+                <div class="distance-indicator" id="quiz1-dist">🖐️</div>
+            </div>
+            
+            <div class="options-grid three-col" id="quiz1-options">
+                <!-- Кнопки генерируются JS -->
+            </div>
+            
+            <div class="feedback-text" id="quiz1-feedback"></div>
+        </div>
+        
+        <button class="btn btn-primary" id="quiz1-next-btn" style="display: none;" onclick="nextQuiz1()">Следующее ➡️</button>
+    </div>
+
+    <!-- Экран 5: Word Scramble -->
+    <div class="screen" id="screen-5">
+        <h2>🧩 Задание 2: Собери слово</h2>
+        <p style="text-align: center;">Посмотри на картинку и собери слово из букв</p>
+        
+        <div class="task-container">
+            <div class="task-emoji-circle" id="scramble-emoji-box">
+                <span class="emoji-3d-large">🐅</span>
+            </div>
+            <button class="btn-audio" style="width: 50px; height: 50px; font-size: 1.5em; display: block; margin: 0 auto 15px;" onclick="speakCurrentScrambleWord()">🔊</button>
+            
+            <div class="scramble-slots" id="scramble-slots"></div>
+            <div class="scramble-keys" id="scramble-keys"></div>
+            
+            <div class="feedback-text" id="scramble-feedback"></div>
+            <button class="btn-reset-round" id="btn-reset-scramble" onclick="resetScrambleRound()">🔄 Сбросить</button>
+        </div>
+        
+        <button class="btn btn-primary" id="scramble-next-btn" style="display: none;" onclick="nextScrambleWord()">Следующее слово ➡️</button>
+    </div>
+
+    <!-- Экран 6: Quiz This or That -->
+    <div class="screen" id="screen-6">
+        <h2>🎯 Задание 3: This or That?</h2>
+        <p style="text-align: center;">Выбери правильное слово</p>
+        
+        <div class="task-container">
+            <div style="font-size: 4em; margin-bottom: 20px;" id="quiz2-prompt">
+                🖐️ ✏️
+            </div>
+            
+            <div class="options-grid">
+                <button class="btn-option" onclick="checkQuiz2('This')">This</button>
+                <button class="btn-option" onclick="checkQuiz2('That')">That</button>
+            </div>
+            
+            <div class="feedback-text" id="quiz2-feedback"></div>
+        </div>
+        
+        <button class="btn btn-primary" id="quiz2-next-btn" style="display: none;" onclick="nextQuiz2()">Следующее ➡️</button>
+    </div>
+
+    <!-- Экран 7: Yes or No -->
+    <div class="screen" id="screen-7">
+        <h2>✅❌ Задание 4: Yes or No?</h2>
+        <p style="text-align: center;">Правда ли это?</p>
+        
+        <div class="task-container">
+            <div class="task-emoji-circle" id="yesno-emoji-box">
+                <span class="emoji-3d-large">🐅</span>
+                <div class="distance-indicator" id="yesno-dist">🖐️</div>
+            </div>
+            <div style="font-size: 1.4em; font-weight: bold; color: var(--primary); margin-bottom: 20px;" id="yesno-question">
+                Is this a tiger?
+            </div>
+            
+            <div class="options-grid">
+                <button class="btn-option" onclick="checkYesNo(true)">Yes, it is.</button>
+                <button class="btn-option" onclick="checkYesNo(false)">No, it isn’t.</button>
+            </div>
+            
+            <div class="feedback-text" id="yesno-feedback"></div>
+        </div>
+        
+        <button class="btn btn-primary" id="yesno-next-btn" style="display: none;" onclick="nextYesNo()">Следующее ➡️</button>
+    </div>
+
+    <!-- Экран 8: Possessives + Animals -->
+    <div class="screen" id="screen-8">
+        <h2>🎯 Задание 5: Чье животное?</h2>
+        <p style="text-align: center;">Составь фразу: местоимение + животное</p>
+        
+        <div class="task-container possessive-builder">
+            <div class="owner-item-row">
+                <span class="emoji-3d-large" id="poss-owner">👩</span>
+                <span class="emoji-3d-large" id="poss-item">🐅</span>
+            </div>
+            
+            <div class="built-sentence" id="poss-built"></div>
+            
+            <div class="word-bank" id="poss-words"></div>
+            
+            <div class="feedback-text" id="poss-feedback"></div>
+            <button class="btn-reset-round" onclick="resetPossessive()">🔄 Сбросить</button>
+        </div>
+        
+        <button class="btn btn-primary" id="poss-next-btn" style="display: none;" onclick="nextPossessive()">Следующее ➡️</button>
+    </div>
+
+    <!-- Экран 9: Результаты -->
+    <div class="screen" id="screen-9">
+        <div class="results-container">
+            <span class="mascot">🏆</span>
+            <h1>Урок завершён!</h1>
+            <div class="score-big" id="final-score">0%</div>
+            <div class="motivation-msg" id="motivation-msg"></div>
+            
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Задание</th>
+                        <th>Результат</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>🎯 What’s this/that?</td>
+                        <td id="res-quiz1">0 / 12</td>
+                    </tr>
+                    <tr>
+                        <td>🧩 Собери слово</td>
+                        <td id="res-scramble">0 / 6</td>
+                    </tr>
+                    <tr>
+                        <td>🎯 This or That?</td>
+                        <td id="res-quiz2">0 / 10</td>
+                    </tr>
+                    <tr>
+                        <td>✅ Yes or No?</td>
+                        <td id="res-yesno">0 / 10</td>
+                    </tr>
+                    <tr>
+                        <td>🎯 Чье животное?</td>
+                        <td id="res-poss">0 / 8</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ИТОГО</strong></td>
+                        <td id="res-total"><strong>0 / 46</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <button class="btn btn-primary" onclick="resetLesson()">🔄 Начать урок заново</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
+    let currentScreen = 1;
+    const totalScreens = 9;
+    
+    let scores = { quiz1: 0, scramble: 0, quiz2: 0, yesno: 0, poss: 0 };
+    const maxScores = { quiz1: 12, scramble: 6, quiz2: 10, yesno: 10, poss: 8 };
+
+    // Данные словаря
+    const vocabData = [
+        { word: 'elephant', ru: 'Слон', emoji: '🐘' },
+        { word: 'zebra', ru: 'Зебра', emoji: '🦓' },
+        { word: 'panda', ru: 'Панда', emoji: '🐼' },
+        { word: 'monkey', ru: 'Обезьяна', emoji: '🐒' },
+        { word: 'tiger', ru: 'Тигр', emoji: '🐅' },
+        { word: 'snake', ru: 'Змея', emoji: '🐍' },
+        { word: 'kangaroo', ru: 'Кенгуру', emoji: '🦘' },
+        { word: 'mouse', ru: 'Мышь', emoji: '🐭' },
+        { word: 'rabbit', ru: 'Кролик', emoji: '🐰' },
+        { word: 'frog', ru: 'Лягушка', emoji: '🐸' },
+        { word: 'fox', ru: 'Лиса', emoji: '🦊' },
+        { word: 'ant', ru: 'Муравей', emoji: '🐜' }
+    ];
+
+    // Данные для This/That Quiz (смешанные)
+    const thisThatData = [
+        { emoji: '🐼', dist: '🖐️', type: 'this', word: 'panda' },
+        { emoji: '🐅', dist: '👀', type: 'that', word: 'tiger' },
+        { emoji: '🐘', dist: '🖐️', type: 'this', word: 'elephant' },
+        { emoji: '🐍', dist: '👀', type: 'that', word: 'snake' },
+        { emoji: '🐰', dist: '🖐️', type: 'this', word: 'rabbit' },
+        { emoji: '🦊', dist: '👀', type: 'that', word: 'fox' },
+        { emoji: '🐜', dist: '🖐️', type: 'this', word: 'ant' },
+        { emoji: '🦘', dist: '👀', type: 'that', word: 'kangaroo' },
+        { emoji: '🐸', dist: '🖐️', type: 'this', word: 'frog' },
+        { emoji: '🐼', dist: '👀', type: 'that', word: 'panda' },
+        { emoji: '🐭', dist: '🖐️', type: 'this', word: 'mouse' },
+        { emoji: '🦓', dist: '👀', type: 'that', word: 'zebra' }
+    ];
+
+    // Данные для This/That Choice (эмодзи подсказки)
+    const choiceData = [
+        { prompt: '🖐️ ✏️', answer: 'This', speak: 'This is a pencil.' },
+        { prompt: '👀 🎒', answer: 'That', speak: 'That is a school bag.' },
+        { prompt: '🖐️ 🐘', answer: 'This', speak: 'This is an elephant.' },
+        { prompt: '👀 🐍', answer: 'That', speak: 'That is a snake.' },
+        { prompt: '🖐️ 🐰', answer: 'This', speak: 'This is a rabbit.' },
+        { prompt: '👀 🦊', answer: 'That', speak: 'That is a fox.' },
+        { prompt: '🖐️ 🐜', answer: 'This', speak: 'This is an ant.' },
+        { prompt: '👀 🦘', answer: 'That', speak: 'That is a kangaroo.' },
+        { prompt: '🖐️ 🐸', answer: 'This', speak: 'This is a frog.' },
+        { prompt: '👀 🐼', answer: 'That', speak: 'That is a panda.' }
+    ];
+
+    // Данные для Yes/No
+    const yesNoData = [
+        { emoji: '🐅', dist: '🖐️', question: 'Is this a tiger?', answer: true },
+        { emoji: '🐭', dist: '👀', question: 'Is that a mouse?', answer: true },
+        { emoji: '🐘', dist: '🖐️', question: 'Is this a monkey?', answer: false },
+        { emoji: '🦊', dist: '👀', question: 'Is that a fox?', answer: true },
+        { emoji: '🐰', dist: '🖐️', question: 'Is this a rabbit?', answer: true },
+        { emoji: '🐼', dist: '👀', question: 'Is that a panda?', answer: true },
+        { emoji: '🐜', dist: '🖐️', question: 'Is this an ant?', answer: true },
+        { emoji: '🦘', dist: '👀', question: 'Is that a zebra?', answer: false },
+        { emoji: '🐸', dist: '🖐️', question: 'Is this a frog?', answer: true },
+        { emoji: '🐍', dist: '👀', question: 'Is that a snake?', answer: true }
+    ];
+
+    // Данные для Possessives
+    const possessiveData = [
+        { owner: '👩', item: '🐅', itemWord: 'tiger', pronoun: 'her' },
+        { owner: '👨', item: '🐘', itemWord: 'elephant', pronoun: 'his' },
+        { owner: '🙋', item: '🐰', itemWord: 'rabbit', pronoun: 'my' },
+        { owner: '🫵', item: '🦊', itemWord: 'fox', pronoun: 'your' },
+        { owner: '👧', item: '🐼', itemWord: 'panda', pronoun: 'her' },
+        { owner: '👦', item: '🐍', itemWord: 'snake', pronoun: 'his' },
+        { owner: '🙋', item: '🐜', itemWord: 'ant', pronoun: 'my' },
+        { owner: '🫵', item: '🐸', itemWord: 'frog', pronoun: 'your' }
+    ];
+
+    // Состояния заданий
+    let currentQuiz1 = 0;
+    let currentScrambleIndex = 0;
+    let currentQuiz2 = 0;
+    let currentYesNo = 0;
+    let currentPoss = 0;
+    let possState = { built: [], words: [] };
+    let scrambleState = { target: "", letters: [], built: [] };
+    let isScrambleLocked = false;
+
+    // ===== УПРАВЛЕНИЕ =====
+    function updateProgress(screenIdx) {
+        let progress = 0;
+        if (screenIdx === 1) progress = 0;
+        else if (screenIdx === 2) progress = 12;
+        else if (screenIdx === 3) progress = 24;
+        else if (screenIdx === 4) progress = 36;
+        else if (screenIdx === 5) progress = 48;
+        else if (screenIdx === 6) progress = 60;
+        else if (screenIdx === 7) progress = 72;
+        else if (screenIdx === 8) progress = 84;
+        else if (screenIdx === 9) progress = 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+    }
+
+    function nextScreen(n) {
+        document.getElementById(`screen-${currentScreen}`).classList.remove('active');
+        currentScreen = n;
+        document.getElementById(`screen-${currentScreen}`).classList.add('active');
+        updateProgress(n);
+        
+        if (n === 4) initQuiz1();
+        if (n === 5) initScramble();
+        if (n === 6) initQuiz2();
+        if (n === 7) initYesNo();
+        if (n === 8) initPossessive();
+        if (n === 9) showResults();
+        
+        window.scrollTo(0, 0);
+    }
+
+    // ===== ОЗВУЧКА =====
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.85;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    // ===== ЗАДАНИЕ 1: Quiz What's this/that? =====
+    let quiz1Queue = [];
+
+    function initQuiz1() {
+        quiz1Queue = [...thisThatData].sort(() => Math.random() - 0.5);
+        currentQuiz1 = 0;
+        scores.quiz1 = 0;
+        loadQuiz1();
+    }
+
+    function getArticle(word) {
+        const vowels = ['a', 'e', 'i', 'o', 'u'];
+        return vowels.includes(word[0]) ? 'an' : 'a';
+    }
+
+    function loadQuiz1() {
+        if (currentQuiz1 >= quiz1Queue.length) {
+            document.getElementById('quiz1-feedback').textContent = 'Все задания выполнены! 🎉';
+            document.getElementById('quiz1-feedback').className = 'feedback-text feedback-correct';
+            document.getElementById('quiz1-next-btn').style.display = 'none';
+            setTimeout(() => nextScreen(5), 1500);
+            return;
+        }
+
+        const item = quiz1Queue[currentQuiz1];
+        document.getElementById('quiz1-emoji-box').innerHTML = `
+            <span class="emoji-3d-large">${item.emoji}</span>
+            <div class="distance-indicator">${item.dist}</div>
+        `;
+        document.getElementById('quiz1-feedback').textContent = '';
+        document.getElementById('quiz1-next-btn').style.display = 'none';
+
+        const container = document.getElementById('quiz1-options');
+        container.innerHTML = '';
+
+        // Генерируем варианты с правильным артиклем
+        const article = getArticle(item.word);
+        let options = [];
+        
+        // Правильный ответ
+        const correctPhrase = item.type === 'this' ? `This is ${article} ${item.word}.` : `That is ${article} ${item.word}.`;
+        options.push(correctPhrase);
+
+        // Неправильный 1: ошибка в this/that
+        const wrongTypePhrase = item.type === 'this' ? `That is ${article} ${item.word}.` : `This is ${article} ${item.word}.`;
+        options.push(wrongTypePhrase);
+
+        // Неправильный 2: ошибка в животном
+        const otherAnimals = vocabData.filter(v => v.word !== item.word).map(v => v.word);
+        otherAnimals.sort(() => Math.random() - 0.5);
+        const otherWord = otherAnimals[0];
+        const otherArticle = getArticle(otherWord);
+        const wrongAnimalPhrase = item.type === 'this' ? `This is ${otherArticle} ${otherWord}.` : `That is ${otherArticle} ${otherWord}.`;
+        options.push(wrongAnimalPhrase);
+
+        options.sort(() => Math.random() - 0.5);
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-option';
+            btn.textContent = opt;
+            btn.onclick = () => checkQuiz1(btn, opt, correctPhrase);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkQuiz1(btn, selected, correct) {
+        const feedback = document.getElementById('quiz1-feedback');
+        const allBtns = document.querySelectorAll('#quiz1-options .btn-option');
+        
+        allBtns.forEach(b => b.disabled = true);
+
+        if (selected === correct) {
+            btn.classList.add('correct');
+            feedback.textContent = 'Правильно! 🌟';
+            feedback.className = 'feedback-text feedback-correct';
+            speak(correct);
+            scores.quiz1++;
+            document.getElementById('quiz1-next-btn').style.display = 'block';
+        } else {
+            btn.classList.add('wrong');
+            allBtns.forEach(b => {
+                if (b.textContent === correct) b.classList.add('correct');
+            });
+            feedback.textContent = `Правильно: ${correct}`;
+            feedback.className = 'feedback-text feedback-wrong';
+            document.getElementById('quiz1-next-btn').style.display = 'block';
+        }
+    }
+
+    function nextQuiz1() {
+        currentQuiz1++;
+        loadQuiz1();
+    }
+
+    // ===== ЗАДАНИЕ 2: Word Scramble =====
+    let scrambleQueue = [];
+
+    function initScramble() {
+        const shuffledVocab = [...vocabData].sort(() => Math.random() - 0.5);
+        scrambleQueue = shuffledVocab.slice(0, 6);
+        currentScrambleIndex = 0;
+        scores.scramble = 0;
+        loadScrambleRound();
+    }
+
+    function loadScrambleRound() {
+        if (currentScrambleIndex >= scrambleQueue.length) {
+            document.getElementById('scramble-feedback').textContent = "Все слова собраны! 🎉";
+            document.getElementById('scramble-feedback').className = "feedback-text feedback-correct";
+            document.getElementById('btn-reset-scramble').style.display = 'none';
+            document.getElementById('scramble-next-btn').style.display = 'none';
+            setTimeout(() => nextScreen(6), 2000);
+            return;
+        }
+
+        const item = scrambleQueue[currentScrambleIndex];
+        scrambleState.target = item.word;
+        document.getElementById('scramble-emoji-box').innerHTML = `<span class="emoji-3d-large">${item.emoji}</span>`;
+        document.getElementById('scramble-feedback').textContent = "";
+        document.getElementById('btn-reset-scramble').style.display = 'inline-block';
+        document.getElementById('scramble-next-btn').style.display = 'none';
+        isScrambleLocked = false;
+
+        scrambleState.letters = item.word.split('').map((char, i) => ({ id: i, char: char, used: false }));
+        scrambleState.letters.sort(() => Math.random() - 0.5);
+        scrambleState.built = [];
+
+        renderScramble();
+    }
+
+    function renderScramble() {
+        const slotsContainer = document.getElementById('scramble-slots');
+        const keysContainer = document.getElementById('scramble-keys');
+        
+        slotsContainer.innerHTML = '';
+        keysContainer.innerHTML = '';
+
+        for (let i = 0; i < scrambleState.target.length; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'slot';
+            
+            if (i < scrambleState.built.length) {
+                const letterId = scrambleState.built[i];
+                const letterData = scrambleState.letters.find(l => l.id === letterId);
+                slot.textContent = letterData.char;
+                slot.classList.add('filled');
+                slot.onclick = () => {
+                    if (isScrambleLocked) return;
+                    letterData.used = false;
+                    scrambleState.built.splice(i, 1);
+                    renderScramble();
+                    document.getElementById('scramble-feedback').textContent = "";
+                };
+            }
+            slotsContainer.appendChild(slot);
+        }
+
+        scrambleState.letters.forEach(letter => {
+            const btn = document.createElement('button');
+            btn.className = 'key-btn' + (letter.used ? ' used' : '');
+            btn.textContent = letter.char;
+            btn.onclick = () => {
+                if (isScrambleLocked || letter.used) return;
+                letter.used = true;
+                scrambleState.built.push(letter.id);
+                renderScramble();
+                checkScramble();
+            };
+            keysContainer.appendChild(btn);
+        });
+    }
+
+    function checkScramble() {
+        if (scrambleState.built.length === scrambleState.target.length) {
+            const builtWord = scrambleState.built.map(id => 
+                scrambleState.letters.find(l => l.id === id).char
+            ).join('');
+            
+            if (builtWord === scrambleState.target) {
+                isScrambleLocked = true;
+                document.getElementById('scramble-feedback').textContent = "Правильно! 🌟";
+                document.getElementById('scramble-feedback').className = "feedback-text feedback-correct";
+                speak(scrambleState.target);
+                scores.scramble++;
+                document.getElementById('scramble-next-btn').style.display = 'block';
+                document.getElementById('btn-reset-scramble').style.display = 'none';
+            } else {
+                isScrambleLocked = true;
+                document.getElementById('scramble-feedback').textContent = "Неверно! Попробуй ещё раз! 💪";
+                document.getElementById('scramble-feedback').className = "feedback-text feedback-wrong";
+                
+                document.querySelectorAll('.slot.filled').forEach(slot => {
+                    slot.style.animation = 'shake 0.5s';
+                    slot.style.borderColor = 'var(--error)';
+                    slot.style.color = 'var(--error)';
+                });
+
+                setTimeout(() => { resetScrambleRound(); }, 1200);
+            }
+        }
+    }
+
+    function resetScrambleRound() {
+        if (isScrambleLocked && document.getElementById('scramble-next-btn').style.display === 'block') return;
+        scrambleState.letters.forEach(l => l.used = false);
+        scrambleState.built = [];
+        isScrambleLocked = false;
+        document.getElementById('scramble-feedback').textContent = "";
+        renderScramble();
+    }
+
+    function speakCurrentScrambleWord() {
+        speak(scrambleState.target);
+    }
+
+    function nextScrambleWord() {
+        currentScrambleIndex++;
+        loadScrambleRound();
+    }
+
+    // ===== ЗАДАНИЕ 3: Quiz This or That =====
+    let quiz2Queue = [];
+
+    function initQuiz2() {
+        quiz2Queue = [...choiceData].sort(() => Math.random() - 0.5);
+        currentQuiz2 = 0;
+        scores.quiz2 = 0;
+        loadQuiz2();
+    }
+
+    function loadQuiz2() {
+        if (currentQuiz2 >= quiz2Queue.length) {
+            document.getElementById('quiz2-feedback').textContent = 'Все задания выполнены! 🎉';
+            document.getElementById('quiz2-feedback').className = 'feedback-text feedback-correct';
+            document.getElementById('quiz2-next-btn').style.display = 'none';
+            setTimeout(() => nextScreen(7), 1500);
+            return;
+        }
+
+        const item = quiz2Queue[currentQuiz2];
+        document.getElementById('quiz2-prompt').textContent = item.prompt;
+        document.getElementById('quiz2-feedback').textContent = '';
+        document.getElementById('quiz2-next-btn').style.display = 'none';
+
+        const allBtns = document.querySelectorAll('#screen-6 .btn-option');
+        allBtns.forEach(btn => {
+            btn.classList.remove('correct', 'wrong');
+            btn.disabled = false;
+        });
+    }
+
+    function checkQuiz2(selected) {
+        const item = quiz2Queue[currentQuiz2];
+        const feedback = document.getElementById('quiz2-feedback');
+        const allBtns = document.querySelectorAll('#screen-6 .btn-option');
+        
+        allBtns.forEach(btn => btn.disabled = true);
+
+        if (selected === item.answer) {
+            const clickedBtn = selected === 'This' ? allBtns[0] : allBtns[1];
+            clickedBtn.classList.add('correct');
+            feedback.textContent = 'Правильно! 🌟';
+            feedback.className = 'feedback-text feedback-correct';
+            speak(item.speak);
+            scores.quiz2++;
+        } else {
+            const clickedBtn = selected === 'This' ? allBtns[0] : allBtns[1];
+            const correctBtn = item.answer === 'This' ? allBtns[0] : allBtns[1];
+            clickedBtn.classList.add('wrong');
+            correctBtn.classList.add('correct');
+            feedback.textContent = `Правильно: ${item.answer}`;
+            feedback.className = 'feedback-text feedback-wrong';
+        }
+
+        document.getElementById('quiz2-next-btn').style.display = 'block';
+    }
+
+    function nextQuiz2() {
+        currentQuiz2++;
+        loadQuiz2();
+    }
+
+    // ===== ЗАДАНИЕ 4: Yes or No =====
+    let yesNoQueue = [];
+
+    function initYesNo() {
+        yesNoQueue = [...yesNoData].sort(() => Math.random() - 0.5);
+        currentYesNo = 0;
+        scores.yesno = 0;
+        loadYesNo();
+    }
+
+    function loadYesNo() {
+        if (currentYesNo >= yesNoQueue.length) {
+            document.getElementById('yesno-feedback').textContent = 'Все задания выполнены! 🎉';
+            document.getElementById('yesno-feedback').className = 'feedback-text feedback-correct';
+            document.getElementById('yesno-next-btn').style.display = 'none';
+            setTimeout(() => nextScreen(8), 1500);
+            return;
+        }
+
+        const item = yesNoQueue[currentYesNo];
+        document.getElementById('yesno-emoji-box').innerHTML = `
+            <span class="emoji-3d-large">${item.emoji}</span>
+            <div class="distance-indicator">${item.dist}</div>
+        `;
+        document.getElementById('yesno-question').textContent = item.question;
+        document.getElementById('yesno-feedback').textContent = '';
+        document.getElementById('yesno-next-btn').style.display = 'none';
+
+        const allBtns = document.querySelectorAll('#screen-7 .btn-option');
+        allBtns.forEach(btn => {
+            btn.classList.remove('correct', 'wrong');
+            btn.disabled = false;
+        });
+    }
+
+    function checkYesNo(userSaidYes) {
+        const item = yesNoQueue[currentYesNo];
+        const feedback = document.getElementById('yesno-feedback');
+        const allBtns = document.querySelectorAll('#screen-7 .btn-option');
+        
+        allBtns.forEach(btn => btn.disabled = true);
+
+        const isCorrect = (userSaidYes === item.answer);
+        const correctText = item.answer ? "Yes, it is." : "No, it isn’t.";
+
+        if (isCorrect) {
+            const clickedBtn = userSaidYes ? allBtns[0] : allBtns[1];
+            clickedBtn.classList.add('correct');
+            feedback.textContent = 'Правильно! 🌟';
+            feedback.className = 'feedback-text feedback-correct';
+            speak(`${item.question} ${correctText}`);
+            scores.yesno++;
+        } else {
+            const clickedBtn = userSaidYes ? allBtns[0] : allBtns[1];
+            const correctBtn = item.answer ? allBtns[0] : allBtns[1];
+            clickedBtn.classList.add('wrong');
+            correctBtn.classList.add('correct');
+            feedback.textContent = `Правильно: ${correctText}`;
+            feedback.className = 'feedback-text feedback-wrong';
+        }
+
+        document.getElementById('yesno-next-btn').style.display = 'block';
+    }
+
+    function nextYesNo() {
+        currentYesNo++;
+        loadYesNo();
+    }
+
+    // ===== ЗАДАНИЕ 5: Possessives =====
+    let possQueue = [];
+
+    function initPossessive() {
+        possQueue = [...possessiveData].sort(() => Math.random() - 0.5);
+        currentPoss = 0;
+        scores.poss = 0;
+        loadPossessive();
+    }
+
+    function loadPossessive() {
+        if (currentPoss >= possQueue.length) {
+            document.getElementById('poss-feedback').textContent = 'Все фразы собраны! 🎉';
+            document.getElementById('poss-feedback').className = 'feedback-text feedback-correct';
+            document.getElementById('poss-next-btn').style.display = 'none';
+            setTimeout(() => nextScreen(9), 1500);
+            return;
+        }
+
+        const item = possQueue[currentPoss];
+        document.getElementById('poss-owner').textContent = item.owner;
+        document.getElementById('poss-item').textContent = item.item;
+        document.getElementById('poss-feedback').textContent = '';
+        document.getElementById('poss-next-btn').style.display = 'none';
+
+        const wordsList = [
+            { word: item.pronoun, type: 'pronoun', id: 1 },
+            { word: item.itemWord, type: 'item', id: 2 }
+        ];
+        
+        const otherPronouns = ['my', 'your', 'his', 'her'].filter(p => p !== item.pronoun);
+        const otherItems = vocabData.map(v => v.word).filter(w => w !== item.itemWord);
+        
+        otherPronouns.sort(() => Math.random() - 0.5);
+        otherItems.sort(() => Math.random() - 0.5);
+        
+        wordsList.push({ word: otherPronouns[0], type: 'pronoun', id: 3 });
+        wordsList.push({ word: otherItems[0], type: 'item', id: 4 });
+        
+        possState.words = wordsList.sort(() => Math.random() - 0.5);
+        possState.built = [];
+
+        renderPossessive();
+    }
+
+    function renderPossessive() {
+        const builtContainer = document.getElementById('poss-built');
+        const wordsContainer = document.getElementById('poss-words');
+        
+        builtContainer.innerHTML = '';
+        wordsContainer.innerHTML = '';
+
+        possState.built.forEach((item, idx) => {
+            const slot = document.createElement('div');
+            slot.className = 'word-slot';
+            slot.textContent = item.word;
+            slot.onclick = () => {
+                item.used = false;
+                possState.built.splice(idx, 1);
+                renderPossessive();
+                document.getElementById('poss-feedback').textContent = '';
+            };
+            builtContainer.appendChild(slot);
+        });
+
+        possState.words.forEach(item => {
+            const tile = document.createElement('button');
+            tile.className = 'word-tile' + (item.used ? ' used' : '');
+            tile.textContent = item.word;
+            tile.onclick = () => {
+                if (item.used) return;
+                item.used = true;
+                possState.built.push(item);
+                renderPossessive();
+                checkPossessive();
+            };
+            wordsContainer.appendChild(tile);
+        });
+    }
+
+    function checkPossessive() {
+        const item = possQueue[currentPoss];
+        const built = possState.built.map(i => i.word).join(' ');
+        const target = `${item.pronoun} ${item.itemWord}`;
+
+        if (possState.built.length === 2) {
+            if (built === target) {
+                document.getElementById('poss-feedback').textContent = 'Отлично! 🌟';
+                document.getElementById('poss-feedback').className = 'feedback-text feedback-correct';
+                speak(target);
+                scores.poss++;
+                document.getElementById('poss-next-btn').style.display = 'block';
+            } else {
+                document.getElementById('poss-feedback').textContent = 'Не совсем, попробуй ещё раз! 💪';
+                document.getElementById('poss-feedback').className = 'feedback-text feedback-wrong';
+                setTimeout(() => resetPossessive(), 1200);
+            }
+        }
+    }
+
+    function resetPossessive() {
+        possState.words.forEach(w => w.used = false);
+        possState.built = [];
+        document.getElementById('poss-feedback').textContent = '';
+        renderPossessive();
+    }
+
+    function nextPossessive() {
+        currentPoss++;
+        loadPossessive();
+    }
+
+    // ===== РЕЗУЛЬТАТЫ =====
+    function showResults() {
+        const totalCorrect = scores.quiz1 + scores.scramble + scores.quiz2 + scores.yesno + scores.poss;
+        const totalMax = maxScores.quiz1 + maxScores.scramble + maxScores.quiz2 + maxScores.yesno + maxScores.poss;
+        const percent = Math.round((totalCorrect / totalMax) * 100);
+        
+        document.getElementById('final-score').textContent = percent + '%';
+        document.getElementById('res-quiz1').textContent = `${scores.quiz1} / ${maxScores.quiz1}`;
+        document.getElementById('res-scramble').textContent = `${scores.scramble} / ${maxScores.scramble}`;
+        document.getElementById('res-quiz2').textContent = `${scores.quiz2} / ${maxScores.quiz2}`;
+        document.getElementById('res-yesno').textContent = `${scores.yesno} / ${maxScores.yesno}`;
+        document.getElementById('res-poss').textContent = `${scores.poss} / ${maxScores.poss}`;
+        document.getElementById('res-total').innerHTML = `<strong>${totalCorrect} / ${totalMax}</strong>`;
+        
+        const msgEl = document.getElementById('motivation-msg');
+        if (percent >= 90) {
+            msgEl.textContent = 'Wow! Ты супер-звезда! 🌟🌟';
+            startConfetti();
+        } else if (percent >= 70) {
+            msgEl.textContent = 'Отличная работа! Так держать! 👍👍';
+        } else if (percent >= 50) {
+            msgEl.textContent = 'Хорошо! Но можно лучше! 💪';
+        } else {
+            msgEl.textContent = 'Не сдавайся! Попробуй ещё раз! 🌱';
+        }
+    }
+
+    function resetLesson() {
+        currentScreen = 1;
+        scores = { quiz1: 0, scramble: 0, quiz2: 0, yesno: 0, poss: 0 };
+        currentQuiz1 = 0;
+        currentScrambleIndex = 0;
+        currentQuiz2 = 0;
+        currentYesNo = 0;
+        currentPoss = 0;
+        
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen-1').classList.add('active');
+        updateProgress(1);
+        
+        window.scrollTo(0, 0);
+        document.querySelectorAll('.confetti').forEach(c => c.remove());
+    }
+
+    function startConfetti() {
+        const colors = ['#f00', '#0f0', '#00f', '#ff0', '#0ff', '#f0f', '#F5A623'];
+        for (let i = 0; i < 60; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            confetti.style.opacity = Math.random();
+            confetti.style.top = '-10px';
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 4000);
+        }
+    }
+
+    // Инициализация
+    updateProgress(1);
+</script>
+
+</body>
+</html>
